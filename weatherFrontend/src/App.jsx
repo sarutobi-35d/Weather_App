@@ -1,11 +1,14 @@
 import './App.css'
+import Home from './pages/Home';
 
 function App() {
   
 
   return (
     <>
-      <p>App React nettoyée</p>
+
+    <Home />
+
     </>
   )
 }

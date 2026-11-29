@@ -1,0 +1,83 @@
+/* Header principal */
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    padding: 20px 7%;
+
+    background-color: #172554;
+    color: white;
+}
+
+/* Logo */
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.logo h2 {
+    font-size: 24px;
+    font-weight: 700;
+}
+
+.logo h2 span {
+    color: #EC4899;
+}
+
+.logo-icon {
+    font-size: 30px;
+    color: #EC4899;
+}
+
+/* Navigation */
+.navigation {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+}
+
+.navigation a {
+    text-decoration: none;
+    color: white;
+    font-size: 15px;
+    transition: 0.3s;
+}
+
+.navigation a:hover,
+.navigation a.active {
+    color: #EC4899;
+}
+
+/* Bouton inscription */
+.navigation .register-btn {
+    background-color: #EC4899;
+    color: white;
+
+    padding: 10px 20px;
+    border-radius: 8px;
+
+    transition: 0.3s;
+}
+
+.navigation .register-btn:hover {
+    background-color: #DB2777;
+    color: white;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+
+    .header {
+        flex-direction: column;
+        gap: 20px;
+        padding: 20px;
+    }
+
+    .navigation {
+        gap: 15px;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+}
