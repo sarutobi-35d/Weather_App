@@ -26,6 +26,86 @@ public class WeatherServiceImplTest {
     @InjectMocks //CRÉE OBJET QUE ON SOUHAITE TESTER ET LUI INJECTE LES DÉPENDANCES SIMULÉES
     private WeatherServiceImpl weatherService;
 
+    //CAS NOMINAL
+    @Test
+    void shouldSearchCitiesSuccessfully(){
+
+        //CREÉ LA 1ere VILLE FICTIVE
+        WeatherApiCityDTO city1 = new WeatherApiCityDTO();
+        city1.setId(2801268L);
+        city1.setName("Paris");
+        city1.setRegion("Ile-de-France");
+        city1.setCountry("France");
+        city1.setLat(48.8567);
+        city1.setLon(2.3508);
+
+        //CREÉ LA 2eme VILLE FICTIVE
+        WeatherApiCityDTO city2 = new WeatherApiCityDTO();
+        city2.setId(123456L);
+        city2.setName("Paris");
+        city2.setRegion("Texas");
+        city2.setCountry("United States");
+        city2.setLat(33.6609);
+        city2.setLon(-95.5555);
+
+        //CRÉATION DE LA LIST SIMULANT LA RÉPONSE DE WEATHERAPI
+        List<WeatherApiCityDTO> cityDTOS = List.of(city1, city2);
+
+        //CONFIGURATION DE MOCKITO
+        when(weatherApiClient.searchCities("Paris"))
+                .thenReturn(cityDTOS);
+
+        //EXECUTION DE LA MÉTHODE À TESTER
+        List<CityResponseDTO> responseDTOS = weatherService.searchCities("Paris");
+
+        //VÉRIFICATION DU RÉSULTAT
+        assertNotNull(responseDTOS);
+        assertEquals(2, responseDTOS.size());
+
+        //VÉRIFICATION DE LA 1ere VILLE
+        assertEquals(2801268L, responseDTOS.get(0).getId());
+        assertEquals("Paris", responseDTOS.get(0).getName());
+        assertEquals("Ile-de-France", responseDTOS.get(0).getRegion());
+        assertEquals("France", responseDTOS.get(0).getCountry());
+        assertEquals(48.8567, responseDTOS.get(0).getLatitude());
+        assertEquals(2.3508, responseDTOS.get(0).getLongitude());
+
+        //VÉRIFICATION DE LA 2eme VILLE
+        assertEquals(123456L, responseDTOS.get(1).getId());
+        assertEquals("Paris", responseDTOS.get(1).getName());
+        assertEquals("Texas", responseDTOS.get(1).getRegion());
+        assertEquals("United States", responseDTOS.get(1).getCountry());
+
+        //VÉRIFICATION DE L'APPEL DU CLIENT
+        verify(weatherApiClient).searchCities("Paris");
+    }
+
+    //CAS D'ERREUR
+    @Test
+    void shouldThrowWeatherServiceExceptionWhenCitySearchFails(){
+
+        //SIMULER UNE ERREUR DU CLIENT WeatherAPI
+        when(weatherApiClient.searchCities("Paris"))
+                .thenThrow(new WeatherApiClientException("Impossible de rechercher des villes auprès de weatherAPI.",
+                        new RuntimeException("Erreur de connexion")));
+
+        // VERIFIER QUE LE SERVICE DÉCLENCHE UNE EXCEPTION
+        WeatherServiceException exception = assertThrows(
+                WeatherServiceException.class, () ->
+                        weatherService.searchCities("Paris")
+        );
+
+        // VERIFIER LE MESSAGE
+        assertEquals("Impossible de rechercher des villes.", exception.getMessage());
+
+        // VERIFIER QUE LA CAUSE ORIGINALE EST CONSERVÉE
+        assertNotNull(exception.getCause());
+
+        // VERIFIER L'APPEL DU CLIENT
+        verify(weatherApiClient).searchCities("Paris");
+
+    }
+
     //CAS NOMINAL: PRÉVISIONS RÉCUPÉRÉES CORRECTEMENT
      @Test
     void shouldGetForecastSuccessfully(){

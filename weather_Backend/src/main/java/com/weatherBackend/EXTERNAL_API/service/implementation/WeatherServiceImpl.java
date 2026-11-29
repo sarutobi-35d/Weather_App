@@ -19,7 +19,16 @@ public class WeatherServiceImpl implements WeatherService {
     @Override
     public List<CityResponseDTO> searchCities(String query) {
 
-        return weatherApiClient.searchCities(query)
+        List<WeatherApiCityDTO> cityDTOS;
+
+        try {
+            cityDTOS = weatherApiClient.searchCities(query);
+
+        } catch (WeatherApiClientException e) {
+            throw new WeatherServiceException("Impossible de rechercher des villes.", e);
+        }
+
+        return cityDTOS
                 .stream()
                 .map(city -> {
                     CityResponseDTO cityResponseDTO = new CityResponseDTO();
