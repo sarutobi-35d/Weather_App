@@ -1,6 +1,7 @@
 package com.weatherBackend;
 
 import com.weatherBackend.EXTERNAL_API.DTOs.WeatherApiCityDTO;
+import com.weatherBackend.EXTERNAL_API.DTOs.WeatherApiCurrentDTO;
 import com.weatherBackend.EXTERNAL_API.DTOs.WeatherApiForecastDTO;
 import com.weatherBackend.EXTERNAL_API.client.WeatherApiClient;
 import org.junit.jupiter.api.Test;
@@ -13,6 +14,8 @@ import java.util.List;
 
 @SpringBootTest
 public class WeatherApiClientTest {
+
+    //TEST D'INTÉGRATION SUR LE CLIENT... COMMUNICATION AVEC WeatherAPI
 
         @Autowired
         private WeatherApiClient weatherApiClient;
@@ -35,7 +38,7 @@ public class WeatherApiClientTest {
     void shouldGetForecastSuccessfully() {
 
         // Identifiant WeatherAPI de Paris
-        Long cityId = 2801268L;
+        Long cityId = 803267L;
 
         // Nombre de jours souhaité
         int days = 3;
@@ -48,6 +51,7 @@ public class WeatherApiClientTest {
         assertNotNull(forecast.getForecast().getForecastday());
 
         assertFalse(forecast.getForecast().getForecastday().isEmpty());
+        assertEquals(3, forecast.getForecast().getForecastday().size());
 
         forecast.getForecast().getForecastday().forEach(day -> {
             System.out.println("Date : " + day.getDate());
@@ -56,5 +60,29 @@ public class WeatherApiClientTest {
             System.out.println("----------------------------");
         });
     }
+
+    @Test
+    void shouldGetCurrentWeatherSuccessfully() {
+
+        // Appel réel à WeatherAPI
+        WeatherApiCurrentDTO response =
+                weatherApiClient.getCurrentWeather(803267L);
+
+        // Vérification de la réponse
+        assertNotNull(response);
+        assertNotNull(response.getLocationDTO());
+        assertNotNull(response.getCurrentDataDTO());
+
+        // Vérification de la localisation
+        assertEquals("Paris", response.getLocationDTO().getName());
+        assertEquals("France", response.getLocationDTO().getCountry());
+
+        // Vérification des données météo
+        assertNotNull(response.getCurrentDataDTO().getTempC());
+        assertNotNull(response.getCurrentDataDTO().getHumidity());
+        assertNotNull(response.getCurrentDataDTO().getConditionDTO());
+    }
+
+
 
 }
